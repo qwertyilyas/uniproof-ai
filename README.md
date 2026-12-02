@@ -16,6 +16,7 @@ https://qwertyilyas.github.io/uniproof-ai/
 - Student profile builder, printable profile/card, and JSON export.
 - Feedback form saves locally in the browser only until a real external form is connected.
 - Local data deletion control.
+- Interactive QR generator for custom text and URLs, with the original WhatsApp contact QR retained as the default.
 - Portfolio search across project title, author, course, description, evidence and skills.
 - Portfolio filters by review status and project type, with combined search/filter/sort controls and reset.
 - Sorting by newest, oldest, title A-Z and title Z-A without page reload.
