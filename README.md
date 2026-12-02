@@ -16,6 +16,11 @@ https://qwertyilyas.github.io/uniproof-ai/
 - Student profile builder, printable profile/card, and JSON export.
 - Feedback form saves locally in the browser only until a real external form is connected.
 - Local data deletion control.
+- Portfolio search across project title, author, course, description, evidence and skills.
+- Portfolio filters by review status and project type, with combined search/filter/sort controls and reset.
+- Sorting by newest, oldest, title A-Z and title Z-A without page reload.
+- Full portfolio CRUD: create, edit and delete Skill Proof Cards; changes persist in localStorage.
+- Live analytics dashboard with counts and a status distribution chart, recalculated after every data change.
 
 ## Important limitations
 
