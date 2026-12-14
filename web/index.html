@@ -28,22 +28,6 @@
  .actions .btn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.btn,.card,.step,.item,.iconbox{transition:none}}
-
-/* Final polish: accessible focus states, calmer motion and usable mobile navigation */
-.btn,.card,.step,.item,.iconbox{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
-.btn:hover{transform:translateY(-1px);border-color:#7188b5;box-shadow:0 8px 24px #0003}
-.card:hover,.step:hover{border-color:#52688f}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-::selection{background:#a8c0ff55;color:#fff}
-@media(max-width:760px){
- .bar{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0}
- .bar nav{display:flex;order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:16px;padding:2px 0 7px;scrollbar-width:thin}
- .bar nav a{white-space:nowrap;flex:0 0 auto}
- .bar>.btn{margin-left:auto;padding:9px 11px;font-size:12px}
- .hero h1{font-size:clamp(38px,11vw,54px)}
- .actions .btn{min-height:44px}
-}
-@media(prefers-reduced-motion:reduce){.btn,.card,.step,.item,.iconbox{transition:none}}
 </style></head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="#">◈ UNI<i>PROOF</i> AI</a><nav><a href="#problem">Проблема</a><a href="#modules">Решение</a><a href="#workspace">Демо</a><a href="#analytics">Аналитика</a><a href="#feedback">Обратная связь</a></nav><a class="btn" href="#workspace">Открыть платформу →</a></div></header>
 <main class="wrap">
@@ -77,7 +61,8 @@
         <label for="qrContent">Текст или ссылка для QR-кода</label>
         <input id="qrContent" type="text" maxlength="1000" placeholder="Введите текст или URL">
         <button class="btn" id="generateQr" type="button" style="margin-top:9px">Сгенерировать QR-код</button>
-        <span class="help">Для генерации используется внешний QR-сервис. Не вводите пароли, ИИН и другие конфиденциальные данные.</span>
+        <span class="help">После согласия введённый текст будет передан стороннему сервису QRServer для генерации изображения. Не вводите пароли, ИИН и другие конфиденциальные данные.</span>
+        <label class="help" style="display:flex;align-items:flex-start;gap:8px;margin-top:8px"><input id="qrConsent" type="checkbox" style="width:auto;margin-top:4px;flex:0 0 auto"> Я согласен передать введённый текст сервису QRServer.</label>
         <span class="help" id="qrStatus" aria-live="polite">По умолчанию QR-код открывает WhatsApp. Введите свой текст или ссылку, чтобы создать другой код.</span>
       </div>
       </div>
@@ -147,7 +132,8 @@ function renderProfile(){const p=state.profile;$('profileName').value=p.name||''
 function renderAll(){renderPortfolio();renderLiveAnalytics();renderProfile()}$('saveProfile').onclick=()=>{state.profile={name:$('profileName').value.trim(),about:$('profileAbout').value.trim(),contact:$('profileContact').value.trim()};persist();$('profileState').textContent='Профиль сохранён на этом устройстве.'};$('printProfile').onclick=()=>window.print();$('exportPortfolio').onclick=()=>{const blob=new Blob([JSON.stringify({profile:state.profile,projects:state.projects,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='uniproof-portfolio.json';a.click();URL.revokeObjectURL(a.href)};$('clearPortfolio').onclick=()=>{if(confirm('Удалить все локальные проекты, профиль и отзывы на этом устройстве?')){state={projects:[],profile:{name:'',about:'',contact:''},feedback:[]};persist();$('profileState').textContent='Локальные данные удалены.'}};
 $('feedbackForm').onsubmit=e=>{e.preventDefault();state.feedback.push({rating:$('rating').value,useful:$('useful').value,comment:$('comment').value,createdAt:new Date().toISOString()});persist();$('feedbackState').textContent='Отзыв сохранён только в локальном браузере. Владелец сайта его не получает.';e.target.reset()};
 $('qrContent').value=$('whatsappLink').href;
-$('generateQr').onclick=()=>{const value=$('qrContent').value.trim();if(!value){$('qrStatus').textContent='Введите текст или ссылку для генерации QR-кода.';return}if(value.length>1000){$('qrStatus').textContent='Максимальная длина: 1000 символов.';return}$('qrImage').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&format=png&data='+encodeURIComponent(value);$('qrImage').alt='Сгенерированный QR-код';$('qrStatus').textContent='QR-код обновлён. Отсканируйте его камерой телефона.'};
+$('qrContent').addEventListener('input',()=>{$('qrConsent').checked=false});
+$('generateQr').onclick=()=>{const value=$('qrContent').value.trim();if(!value){$('qrStatus').textContent='Введите текст или ссылку для генерации QR-кода.';return}if(!$('qrConsent').checked){$('qrStatus').textContent='Чтобы продолжить, подтвердите передачу текста внешнему QR-сервису.';return}if(value.length>1000){$('qrStatus').textContent='Максимальная длина: 1000 символов.';return}$('qrImage').src='https://api.qrserver.com/v1/create-qr-code/?size=400x400&format=png&data='+encodeURIComponent(value);$('qrImage').alt='Сгенерированный QR-код';$('qrStatus').textContent='QR-код обновлён. Отсканируйте его камерой телефона.'};
 ['portfolioSearch','portfolioStatus','portfolioType','portfolioSort'].forEach(id=>$(id).addEventListener('input',renderPortfolio));
 $('resetPortfolioFilters').onclick=()=>{$('portfolioSearch').value='';$('portfolioStatus').value='all';$('portfolioType').value='all';$('portfolioSort').value='newest';renderPortfolio()};
 renderAll();
