@@ -29,7 +29,9 @@
  .actions .btn{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.btn,.card,.step,.item,.iconbox{transition:none}}
-\n#skillReviewConsent{accent-color:var(--blue)}.evidence-result{padding:12px 0;border-bottom:1px solid #ffffff16}.evidence-result:last-child{border-bottom:0}.evidence-result h4{margin:4px 0}.evidence-result p{margin:5px 0}\n</style></head><body>
+
+#skillReviewConsent{accent-color:var(--blue)}.evidence-result{padding:12px 0;border-bottom:1px solid #ffffff16}.evidence-result:last-child{border-bottom:0}.evidence-result h4{margin:4px 0}.evidence-result p{margin:5px 0}
+</style></head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="#"><i data-lucide="shield-check" aria-hidden="true"></i> UNI<i>PROOF</i> AI</a><nav><a href="#problem">Проблема</a><a href="#modules">Решение</a><a href="#workspace">Демо</a><a href="#analytics">Аналитика</a><a href="#feedback">Обратная связь</a></nav><a class="btn" href="#workspace">Открыть платформу <i data-lucide="arrow-right" aria-hidden="true"></i></a></div></header>
 <main class="wrap">
 <section class="hero"><div class="eyebrow">Education trust platform · MVP</div><h1>Достижения, которые можно <span>показать и проверить.</span></h1><p>UNIPROOF AI объединяет предварительную проверку образовательных документов и цифровое портфолио навыков. Студент собирает доказательства своих знаний, преподаватель может оценить работу, а работодатель видит понятную карточку достижений.</p><div class="actions"><a class="btn primary" href="#workspace">Начать работу <i data-lucide="arrow-right" aria-hidden="true"></i></a><a class="btn" href="#modules">Как это устроено</a></div><div class="trust"><span>Разделяем AI-подсказки и подтверждения</span><span>Прозрачные ограничения</span><span>Контроль данных</span></div></section>
@@ -278,12 +280,27 @@ $('resetPortfolioFilters').onclick=()=>{$('portfolioSearch').value='';$('portfol
 
 $('loadSampleDocument').onclick=()=>{
  const stream='BT /F1 18 Tf 50 760 Td (UNIPROOF AI - SAMPLE DOCUMENT) Tj 0 -32 Td /F1 11 Tf (Synthetic training file for technical PDF readability demo.) Tj 0 -20 Td (Not an issued diploma. Not an official credential.) Tj ET';
- const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];
- let pdf='%PDF-1.4\n', offsets=[0];
- objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});
- const xref=pdf.length;pdf+='xref\n0 6\n0000000000 65535 f \n';
- for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
- pdf+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>
+stream
+'+stream+'
+endstream'];
+ let pdf='%PDF-1.4
+', offsets=[0];
+ objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj
+'+obj+'
+endobj
+'});
+ const xref=pdf.length;pdf+='xref
+0 6
+0000000000 65535 f 
+';
+ for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n 
+';
+ pdf+='trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+'+xref+'
+%%EOF';
  const file=new File([pdf],'uniproof-demo-sample.pdf',{type:'application/pdf'});
  const transfer=new DataTransfer();transfer.items.add(file);$('docFile').files=transfer.files;
  $('docType').value='Другое';$('docIssuer').value='Учебный макет UNIPROOF AI';
@@ -316,8 +333,10 @@ $('reviewSkillEvidence').onclick=async()=>{
    'Программирование':['код','функци','алгоритм','python','javascript','api','тест','разработ'],
    'Презентация результатов':['презентац','представил','визуализац','слайд','защит','демонстрац']
   };
-  const full=(data.description+'\n'+data.evidence).toLocaleLowerCase('ru');
-  const sentences=data.evidence.split(/(?<=[.!?])\s+|\n+/).filter(Boolean);
+  const full=(data.description+'
+'+data.evidence).toLocaleLowerCase('ru');
+  const sentences=data.evidence.split(/(?<=[.!?])\s+|
++/).filter(Boolean);
   const skills=data.skills.map(skill=>{
    const terms=map[skill];if(!terms)return {skill,state:'manual_review',matched_indicators:[],evidence_excerpt:null,explanation:'Для этого навыка нет набора индикаторов. Нужна оценка преподавателя.'};
    const matches=terms.filter(term=>full.includes(term));
@@ -345,5 +364,6 @@ $('reviewSkillEvidence').onclick=async()=>{
  }catch(error){$('skillAnalysisResult').innerHTML='<p class="red">Не удалось выполнить анализ: '+esc(error.message||'ошибка')+'. Проверьте данные и повторите попытку.</p>'}
  finally{button.disabled=false;button.textContent='Проверить доказательства'}
 };
-\nrenderAll();
+
+renderAll();
 </script></body></html>
