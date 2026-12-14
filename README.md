@@ -11,6 +11,7 @@ https://qwertyilyas.github.io/uniproof-ai/
 - Responsive Russian-language website with Document Verify and Skill Verify modules.
 - Document Verify: browser-side file extension, size, signature, and basic image/PDF metadata checks for PDF, PNG and JPEG. Files are not uploaded by the static website.
 - Skill Verify portfolio builder: student enters project details, role, skills and evidence excerpts; creates a draft Skill Proof Card.
+- Skill evidence review: transparent keyword indicators with excerpts and explanations; uses FastAPI `/api/skills/review` when available, otherwise runs locally in the browser. This is a preliminary aid, not AI assessment or educator approval.
 - Local portfolio: cards are stored in the current browser's localStorage.
 - Demonstration reviewer controls: approve/reject/reset a card and leave a reviewer comment. These statuses are local demo states, not verified educator approvals.
 - Student profile builder, printable profile/card, and JSON export.
