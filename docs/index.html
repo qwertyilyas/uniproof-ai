@@ -92,13 +92,13 @@ state.feedback=Array.isArray(state.feedback)?state.feedback.slice(-200):[];const
 function persist(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function setTab(which){const doc=which==='document';$('docPane').classList.toggle('hidden',!doc);$('skillPane').classList.toggle('hidden',doc);$('tabDoc').classList.toggle('active',doc);$('tabSkill').classList.toggle('active',!doc);$('workTitle').textContent=doc?'Document Verify':'Skill Verify';$('workSub').textContent=doc?'Техническая проверка файла в браузере.':'Конструктор доказательств и карточек учебных проектов.'}
 $('tabDoc').onclick=()=>setTab('document');$('tabSkill').onclick=()=>setTab('skill');document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=()=>setTab(a.dataset.tab));
-$('docFile').addEventListener('change',()=>{const f=$('docFile').files[0];$('docResult').innerHTML=f?'<p class="muted">Выбран файл: <b>'+esc(f.name)+'</b> · '+(f.size/1024).toFixed(1)+' КБ. Нажмите «Проверить файл».</p>':'<div class="empty">Результат технической проверки появится здесь.</div>'});
+$('docFile').addEventListener('change',()=>{demoSampleFile=null;const f=$('docFile').files[0];$('docResult').innerHTML=f?'<p class="muted">Выбран файл: <b>'+esc(f.name)+'</b> · '+(f.size/1024).toFixed(1)+' КБ. Нажмите «Проверить файл».</p>':'<div class="empty">Результат технической проверки появится здесь.</div>'});
 $('checkDoc').addEventListener('click', async (event) => {
   event.preventDefault();
   const button = $('checkDoc');
   const resultBox = $('docResult');
   const fileInput = $('docFile');
-  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  const file = (fileInput && fileInput.files ? fileInput.files[0] : null) || demoSampleFile;
 
   if (!file) {
     resultBox.innerHTML = '<p class="red">Сначала выберите PDF, PNG или JPG/JPEG.</p>';
@@ -278,32 +278,25 @@ $('generateQr').onclick=()=>{const value=$('qrContent').value.trim();if(!value){
 $('resetPortfolioFilters').onclick=()=>{$('portfolioSearch').value='';$('portfolioStatus').value='all';$('portfolioType').value='all';$('portfolioSort').value='newest';renderPortfolio()};
 
 
+let demoSampleFile = null;
 $('loadSampleDocument').onclick=()=>{
  const stream='BT /F1 18 Tf 50 760 Td (UNIPROOF AI - SAMPLE DOCUMENT) Tj 0 -32 Td /F1 11 Tf (Synthetic training file for technical PDF readability demo.) Tj 0 -20 Td (Not an issued diploma. Not an official credential.) Tj ET';
- const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>
-stream
-'+stream+'
-endstream'];
- let pdf='%PDF-1.4
-', offsets=[0];
- objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj
-'+obj+'
-endobj
-'});
- const xref=pdf.length;pdf+='xref
-0 6
-0000000000 65535 f 
-';
- for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n 
-';
- pdf+='trailer
-<< /Size 6 /Root 1 0 R >>
-startxref
-'+xref+'
-%%EOF';
- const file=new File([pdf],'uniproof-demo-sample.pdf',{type:'application/pdf'});
- const transfer=new DataTransfer();transfer.items.add(file);$('docFile').files=transfer.files;
- $('docType').value='Другое';$('docIssuer').value='Учебный макет UNIPROOF AI';
+ const objects=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'
+ ];
+ let pdf='%PDF-1.4\n', offsets=[0];
+ objects.forEach((obj,i)=>{offsets.push(pdf.length);pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n'});
+ const xref=pdf.length;
+ pdf+='xref\n0 6\n0000000000 65535 f \n';
+ for(let i=1;i<offsets.length;i++)pdf+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ pdf+='trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+ demoSampleFile=new File([pdf],'uniproof-demo-sample.pdf',{type:'application/pdf'});
+ $('docType').value='Другое';
+ $('docIssuer').value='Учебный макет UNIPROOF AI';
  $('docResult').innerHTML='<p class="amber">Загружен синтетический учебный PDF. Нажмите «Проверить файл», чтобы увидеть технический отчёт.</p>';
 };
 $('fillSampleProject').onclick=()=>{
