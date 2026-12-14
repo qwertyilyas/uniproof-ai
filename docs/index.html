@@ -91,23 +91,131 @@ function persist(){localStorage.setItem(KEY,JSON.stringify(state));renderAll()}
 function setTab(which){const doc=which==='document';$('docPane').classList.toggle('hidden',!doc);$('skillPane').classList.toggle('hidden',doc);$('tabDoc').classList.toggle('active',doc);$('tabSkill').classList.toggle('active',!doc);$('workTitle').textContent=doc?'Document Verify':'Skill Verify';$('workSub').textContent=doc?'Техническая проверка файла в браузере.':'Конструктор доказательств и карточек учебных проектов.'}
 $('tabDoc').onclick=()=>setTab('document');$('tabSkill').onclick=()=>setTab('skill');document.querySelectorAll('[data-tab]').forEach(a=>a.onclick=()=>setTab(a.dataset.tab));
 $('docFile').addEventListener('change',()=>{const f=$('docFile').files[0];$('docResult').innerHTML=f?'<p class="muted">Выбран файл: <b>'+esc(f.name)+'</b> · '+(f.size/1024).toFixed(1)+' КБ. Нажмите «Проверить файл».</p>':'<div class="empty">Результат технической проверки появится здесь.</div>'});
-$('checkDoc').onclick=async()=>{const f=$('docFile').files[0];if(!f){$('docResult').innerHTML='<p class="red">Сначала выберите PDF, PNG или JPG/JPEG.</p>';return}
-const max=10*1024*1024;if(!f.size){$('docResult').innerHTML='<p class="red">Файл пустой.</p>';return}if(f.size>max){$('docResult').innerHTML='<p class="red">Файл превышает лимит 10 МБ.</p>';return}
-$('checkDoc').disabled=true;$('checkDoc').textContent='Проверяем файл…';
-try{
-const ext=f.name.includes('.')?f.name.split('.').pop().toLowerCase():'';const allowed=['pdf','png','jpg','jpeg'];const mimeOk=(ext==='pdf'&&(!f.type||f.type==='application/pdf'))||(ext==='png'&&(!f.type||f.type==='image/png'))||(['jpg','jpeg'].includes(ext)&&(!f.type||f.type==='image/jpeg'));
-const head=new Uint8Array(await f.slice(0,16).arrayBuffer());let signature='Неизвестная сигнатура';let valid=false;let extra='';
-if(head[0]===37&&head[1]===80&&head[2]===68&&head[3]===70){signature='PDF (%PDF)';if(ext==='pdf'){const tail=new TextDecoder().decode(await f.slice(Math.max(0,f.size-2048),f.size).arrayBuffer());valid=tail.includes('%%EOF');extra=valid?'В заголовке найден маркер PDF, в конце файла найден %%EOF.':'Маркер конца PDF %%EOF не найден. Файл может быть обрезан или повреждён.';}}
-else if(head[0]===137&&head[1]===80&&head[2]===78&&head[3]===71){signature='PNG';valid=ext==='png'&&head[4]===0&&head[5]===0&&head[6]===0&&head[7]===13&&head[12]===73&&head[13]===72&&head[14]===68&&head[15]===82; if(valid){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('PNG не декодируется'));img.src=url});extra='Изображение открывается. Размер: '+img.naturalWidth+' × '+img.naturalHeight+' px.'}finally{URL.revokeObjectURL(url)}}}
-else if(head[0]===255&&head[1]===216&&head[2]===255){signature='JPEG';valid=['jpg','jpeg'].includes(ext);if(valid){const url=URL.createObjectURL(f);try{const img=new Image();await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('JPEG не декодируется'));img.src=url});extra='Изображение открывается. Размер: '+img.naturalWidth+' × '+img.naturalHeight+' px.'}finally{URL.revokeObjectURL(url)}}}
-const passed=valid&&mimeOk;const rows=[['Размер файла',(f.size/1024).toFixed(1)+' КБ',true],['Формат',ext.toUpperCase()||'Без расширения',allowed.includes(ext)],['Тип файла',f.type||'Браузер не сообщил MIME-тип',mimeOk],['Сигнатура',signature,valid]];
-const result={file:f.name,type:$('docType').value,issuer:$('docIssuer').value.trim(),size:f.size,checkedAt:new Date().toISOString(),passed,checks:rows.map(x=>({name:x[0],value:x[1],passed:x[2]})),note:'Техническая проверка не подтверждает подлинность документа.'};
-window.lastDocumentCheck=result;
-$('docResult').innerHTML='<span class="tag '+(passed?'ok':'bad')+'">'+(passed?'ФАЙЛ ПРОШЁЛ ТЕХНИЧЕСКУЮ ПРОВЕРКУ':'ОБНАРУЖЕНА ПРОБЛЕМА')+'</span><h4>'+esc($('docType').value)+'</h4><p class="muted">'+esc(f.name)+' · '+esc($('docIssuer').value||'Учебное заведение не указано')+'</p>'+rows.map(x=>'<div class="resultrow"><b>'+esc(x[0])+' <span class="'+(x[2]?'green':'red')+'">'+(x[2]?'<i data-lucide="check" aria-hidden="true"></i>':'!')+'</span></b><small>'+esc(x[1])+'</small></div>').join('')+'<p class="help">'+esc(extra)+'</p><p class="amber help">Важно: это только техническая проверка формата и читаемости. Подлинность, выдачу и статус документа система не подтверждает. Файл остаётся в вашем браузере.</p><button class="btn" type="button" id="downloadDocReport">Скачать отчёт проверки JSON <i data-lucide="arrow-down" aria-hidden="true"></i></button>';
-$('downloadDocReport').onclick=()=>{const blob=new Blob([JSON.stringify(window.lastDocumentCheck,null,2)],{type:'application/json'});const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download='uniproof-document-check.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-}catch(err){$('docResult').innerHTML='<p class="red">Не удалось проверить файл: '+esc(err.message||'ошибка чтения')+'. Попробуйте сохранить документ заново в PDF или изображение.</p>'}
-finally{$('checkDoc').disabled=false;$('checkDoc').textContent='Проверить файл <i data-lucide="arrow-right" aria-hidden="true"></i>'}
-};
+$('checkDoc').addEventListener('click', async (event) => {
+  event.preventDefault();
+  const button = $('checkDoc');
+  const resultBox = $('docResult');
+  const fileInput = $('docFile');
+  const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+
+  if (!file) {
+    resultBox.innerHTML = '<p class="red">Сначала выберите PDF, PNG или JPG/JPEG.</p>';
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'Проверяем файл…';
+  try {
+    const maxSize = 10 * 1024 * 1024;
+    if (!file.size) throw new Error('Файл пустой.');
+    if (file.size > maxSize) throw new Error('Файл превышает лимит 10 МБ.');
+
+    const extension = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+    const allowed = ['pdf', 'png', 'jpg', 'jpeg'];
+    const mimeOk =
+      (extension === 'pdf' && (!file.type || file.type === 'application/pdf')) ||
+      (extension === 'png' && (!file.type || file.type === 'image/png')) ||
+      (['jpg', 'jpeg'].includes(extension) && (!file.type || file.type === 'image/jpeg'));
+
+    const header = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+    let signature = 'Неизвестная сигнатура';
+    let valid = false;
+    let extra = '';
+
+    if (header[0] === 37 && header[1] === 80 && header[2] === 68 && header[3] === 70) {
+      signature = 'PDF (%PDF)';
+      if (extension === 'pdf') {
+        const tail = new TextDecoder().decode(await file.slice(Math.max(0, file.size - 2048), file.size).arrayBuffer());
+        valid = tail.includes('%%EOF');
+        extra = valid
+          ? 'В заголовке найден маркер PDF, в конце файла найден %%EOF.'
+          : 'Маркер конца PDF %%EOF не найден. Файл может быть обрезан или повреждён.';
+      }
+    } else if (header[0] === 137 && header[1] === 80 && header[2] === 78 && header[3] === 71) {
+      signature = 'PNG';
+      valid = extension === 'png' && header[4] === 0 && header[5] === 0 && header[6] === 0 && header[7] === 13 && header[12] === 73 && header[13] === 72 && header[14] === 68 && header[15] === 82;
+      if (valid) {
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('PNG не декодируется'));
+            image.src = url;
+          });
+          extra = 'Изображение открывается. Размер: ' + image.naturalWidth + ' × ' + image.naturalHeight + ' px.';
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+    } else if (header[0] === 255 && header[1] === 216 && header[2] === 255) {
+      signature = 'JPEG';
+      valid = ['jpg', 'jpeg'].includes(extension);
+      if (valid) {
+        const url = URL.createObjectURL(file);
+        try {
+          const image = new Image();
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('JPEG не декодируется'));
+            image.src = url;
+          });
+          extra = 'Изображение открывается. Размер: ' + image.naturalWidth + ' × ' + image.naturalHeight + ' px.';
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+    }
+
+    const passed = valid && mimeOk;
+    const rows = [
+      ['Размер файла', (file.size / 1024).toFixed(1) + ' КБ', true],
+      ['Формат', extension.toUpperCase() || 'Без расширения', allowed.includes(extension)],
+      ['Тип файла', file.type || 'Браузер не сообщил MIME-тип', mimeOk],
+      ['Сигнатура', signature, valid]
+    ];
+    const report = {
+      file: file.name,
+      type: $('docType').value,
+      issuer: $('docIssuer').value.trim(),
+      size: file.size,
+      checkedAt: new Date().toISOString(),
+      passed,
+      checks: rows.map(row => ({ name: row[0], value: row[1], passed: row[2] })),
+      note: 'Техническая проверка не подтверждает подлинность документа.'
+    };
+    window.lastDocumentCheck = report;
+
+    resultBox.innerHTML =
+      '<span class="tag ' + (passed ? 'ok' : 'bad') + '">' +
+      (passed ? 'ФАЙЛ ПРОШЁЛ ТЕХНИЧЕСКУЮ ПРОВЕРКУ' : 'ОБНАРУЖЕНА ПРОБЛЕМА') +
+      '</span><h4>' + esc($('docType').value) + '</h4><p class="muted">' +
+      esc(file.name) + ' · ' + esc($('docIssuer').value || 'Учебное заведение не указано') + '</p>' +
+      rows.map(row => '<div class="resultrow"><b>' + esc(row[0]) +
+        ' <span class="' + (row[2] ? 'green' : 'red') + '">' + (row[2] ? 'OK' : '!') +
+        '</span></b><small>' + esc(row[1]) + '</small></div>').join('') +
+      '<p class="help">' + esc(extra) + '</p>' +
+      '<p class="amber help">Важно: это только техническая проверка формата и читаемости. Подлинность, выдачу и статус документа система не подтверждает. Файл остаётся в вашем браузере.</p>' +
+      '<button class="btn" type="button" id="downloadDocReport">Скачать отчёт проверки JSON</button>';
+
+    $('downloadDocReport').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(window.lastDocumentCheck, null, 2)], { type: 'application/json' });
+      const anchor = document.createElement('a');
+      const url = URL.createObjectURL(blob);
+      anchor.href = url;
+      anchor.download = 'uniproof-document-check.json';
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  } catch (error) {
+    resultBox.innerHTML = '<p class="red">Не удалось проверить файл: ' +
+      esc(error && error.message ? error.message : 'ошибка чтения') +
+      '. Попробуйте сохранить документ заново в PDF или изображение.</p>';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Проверить файл';
+  }
+});
 let editingId=null;
 function readSkillForm(){return {title:$('projectTitle').value.trim(),type:$('projectType').value,name:$('studentName').value.trim(),role:$('studentRole').value.trim(),description:$('projectDescription').value.trim(),evidence:$('evidence').value.trim(),skills:[...document.querySelectorAll('#skillPicker input:checked')].map(x=>x.value),reviewer:$('reviewer').value.trim(),course:$('course').value.trim()}}
 function clearSkillForm(){['projectTitle','studentName','studentRole','projectDescription','evidence','reviewer','course'].forEach(id=>$(id).value='');document.querySelectorAll('#skillPicker input').forEach(x=>x.checked=false);editingId=null;$('createSkill').textContent='Создать черновик Skill Proof Card <i data-lucide="arrow-right" aria-hidden="true"></i>';$('editBanner').classList.add('hidden')}
