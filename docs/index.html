@@ -77,6 +77,7 @@
 const refreshIcons=()=>{if(window.lucide&&typeof window.lucide.createIcons==="function")window.lucide.createIcons({attrs:{"stroke-width":1.8}})};
 const iconObserver=new MutationObserver(()=>refreshIcons());
 iconObserver.observe(document.body,{childList:true,subtree:true});
+refreshIcons();
 const KEY='uniproof_mvp_v2';let state={projects:[],profile:{name:'',about:'',contact:''},feedback:[]};try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved)state={...state,...saved}}catch(e){}
 const $=id=>document.getElementById(id);
 const validId=value=>/^[A-Za-z0-9_-]{1,80}$/.test(String(value??''));
