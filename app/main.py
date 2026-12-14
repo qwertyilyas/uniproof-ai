@@ -2,14 +2,21 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 from app.config import settings
 from app.providers.epvo import EpvoProvider
 from app.services.document_analyzer import inspect_document, SUPPORTED_MIME
+from app.services.skill_analyzer import review_skill_evidence
 
 ROOT = Path(__file__).resolve().parent.parent
 WEB_DIR = ROOT / 'web'
 MAX_BYTES = settings.max_upload_mb * 1024 * 1024
-app = FastAPI(title='UNIPROOF AI API', version='0.1.0', description='Preliminary document review only; not an authenticity verdict.')
+app = FastAPI(title='UNIPROOF AI API', version='0.2.0', description='Preliminary document review and transparent skill-evidence indicators; neither is an authenticity or competence verdict.')
+
+class SkillReviewRequest(BaseModel):
+    description: str = Field(min_length=1, max_length=10000)
+    evidence: str = Field(min_length=1, max_length=10000)
+    skills: list[str] = Field(min_length=1, max_length=30)
 
 @app.get('/api/health')
 async def health():
@@ -44,6 +51,10 @@ async def analyze_document(file: UploadFile = File(...)):
     result['analysis_mode'] = 'preliminary_technical_review'
     result['official_verification'] = {'state': 'not_connected', 'message': 'Этот отчёт не содержит результата государственной проверки.'}
     return result
+
+@app.post('/api/skills/review')
+async def review_skills(payload: SkillReviewRequest):
+    return review_skill_evidence(payload.description, payload.evidence, payload.skills)
 
 @app.get('/', include_in_schema=False)
 async def index():
