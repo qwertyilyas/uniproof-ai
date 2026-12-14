@@ -12,6 +12,22 @@
 
 /* Practical work 11: portfolio controls and live analytics */
 .toolbar{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:10px;margin:18px 0}.toolbar .field{min-width:0}.toolbar label{font-size:12px}.live-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.metric{background:#0d1728;border:1px solid var(--line);border-radius:14px;padding:15px}.metric strong{display:block;font-size:26px}.metric span{font-size:12px;color:var(--muted)}.chart-row{display:grid;grid-template-columns:145px 1fr 34px;gap:10px;align-items:center;margin:12px 0;font-size:13px}.chart-track{height:10px;background:#263653;border-radius:99px;overflow:hidden}.chart-fill{height:100%;background:var(--blue);border-radius:99px;min-width:0}.edit-banner{padding:12px;border:1px solid #52688f;background:#111d33;border-radius:12px;color:var(--blue);margin:12px 0}.toolbar .btn{height:44px;white-space:nowrap}@media(max-width:850px){.toolbar{grid-template-columns:1fr 1fr}.toolbar .search-field{grid-column:1/-1}.live-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.toolbar{grid-template-columns:1fr}.toolbar .search-field{grid-column:auto}.chart-row{grid-template-columns:105px 1fr 28px}}
+
+/* Final polish: accessible focus states, calmer motion and usable mobile navigation */
+.btn,.card,.step,.item,.iconbox{transition:transform .18s ease,border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+.btn:hover{transform:translateY(-1px);border-color:#7188b5;box-shadow:0 8px 24px #0003}
+.card:hover,.step:hover{border-color:#52688f}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+::selection{background:#a8c0ff55;color:#fff}
+@media(max-width:760px){
+ .bar{height:auto;min-height:64px;flex-wrap:wrap;padding:10px 0}
+ .bar nav{display:flex;order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;gap:16px;padding:2px 0 7px;scrollbar-width:thin}
+ .bar nav a{white-space:nowrap;flex:0 0 auto}
+ .bar>.btn{margin-left:auto;padding:9px 11px;font-size:12px}
+ .hero h1{font-size:clamp(38px,11vw,54px)}
+ .actions .btn{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.btn,.card,.step,.item,.iconbox{transition:none}}
 </style></head><body>
 <header class="top"><div class="wrap bar"><a class="brand" href="#">◈ UNI<i>PROOF</i> AI</a><nav><a href="#problem">Проблема</a><a href="#modules">Решение</a><a href="#workspace">Демо</a><a href="#analytics">Аналитика</a><a href="#feedback">Обратная связь</a></nav><a class="btn" href="#workspace">Открыть платформу →</a></div></header>
 <main class="wrap">
