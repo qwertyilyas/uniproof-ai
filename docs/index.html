@@ -326,10 +326,8 @@ $('reviewSkillEvidence').onclick=async()=>{
    'Программирование':['код','функци','алгоритм','python','javascript','api','тест','разработ'],
    'Презентация результатов':['презентац','представил','визуализац','слайд','защит','демонстрац']
   };
-  const full=(data.description+'
-'+data.evidence).toLocaleLowerCase('ru');
-  const sentences=data.evidence.split(/(?<=[.!?])\s+|
-+/).filter(Boolean);
+   const full=(data.description+'\n'+data.evidence).toLocaleLowerCase('ru');
+   const sentences=data.evidence.split(/[.!?]\s+|\r?\n+/).filter(Boolean);
   const skills=data.skills.map(skill=>{
    const terms=map[skill];if(!terms)return {skill,state:'manual_review',matched_indicators:[],evidence_excerpt:null,explanation:'Для этого навыка нет набора индикаторов. Нужна оценка преподавателя.'};
    const matches=terms.filter(term=>full.includes(term));
